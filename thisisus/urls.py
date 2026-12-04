@@ -4,11 +4,12 @@ from django.contrib import admin
 from django.urls import path, include, re_path
 from django.views.static import serve
 from django.views.generic import TemplateView
-from django.contrib.auth import views as auth_views
 from blog.views import index
+from thisisus.views import UserAwareLoginView
 
 urlpatterns = [
     path('', index, name='index'),
+    path('accounts/login/', UserAwareLoginView.as_view(), name='login'),
     path('accounts/', include('django.contrib.auth.urls')),
     path('accounts/logout/confirm/', TemplateView.as_view(template_name='registration/logout_confirm.html'), name='logout_confirm'),
     path('admin/', admin.site.urls),

@@ -4,8 +4,10 @@ from .models import PokerSession, PlayerProfile, PlayerTendency, PlayerExploit, 
 from datetime import date
 from decimal import Decimal
 from .fields import STAKES_CHOICES
+from thisisus.user_choices import HideUserChoicesFormMixin
 
-class PokerSessionForm(forms.ModelForm):
+
+class PokerSessionForm(HideUserChoicesFormMixin, forms.ModelForm):
     date = forms.DateField(
         widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         input_formats=["%Y-%m-%d"],

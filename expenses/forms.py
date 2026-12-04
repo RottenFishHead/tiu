@@ -1,7 +1,9 @@
 from django import forms
+from thisisus.user_choices import HideUserChoicesFormMixin
 from .models import Expense, FixedExpense, Budget, Payment
 
-class ExpenseForm(forms.ModelForm):
+
+class ExpenseForm(HideUserChoicesFormMixin, forms.ModelForm):
     class Meta:
         model = Expense
         fields = ['user', 'category', 'name', 'amount', 'created']

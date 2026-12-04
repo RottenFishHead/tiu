@@ -22,6 +22,7 @@ from .presets import TENDENCY_PRESETS, EXPLOIT_PRESETS
 from datetime import datetime, timezone as datetime_timezone, timedelta
 from django.contrib.auth.models import User
 from datetime import date as dt_date
+from thisisus.user_choices import selectable_users
 
 
 def finalize_plotly_figure(fig):
@@ -161,7 +162,7 @@ def head_to_head(request, user_a_id, user_b_id):
 @login_required
 def head_to_head_selector(request):
     # Presents a simple selector to choose two users to compare
-    users = User.objects.order_by('username').all()
+    users = selectable_users().order_by('username')
     return render(request, 'poker/head_to_head_selector.html', {'users': users})
 
 

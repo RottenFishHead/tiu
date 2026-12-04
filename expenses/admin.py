@@ -1,9 +1,10 @@
 from django.contrib import admin
+from thisisus.user_choices import HideUserChoicesAdminMixin
 from .models import Expense, FixedExpense, Category, Budget,\
     Account, Debt, Payment, Savings
 
 @admin.register(Expense)
-class ExpenseAdmin(admin.ModelAdmin):
+class ExpenseAdmin(HideUserChoicesAdminMixin, admin.ModelAdmin):
     list_display = ( 'category', 'name', 'amount', 'created', 'updated_at')
     list_filter = ('category', 'created')
     search_fields = ('name', 'user__username')  # Assuming User model has a 'username' field

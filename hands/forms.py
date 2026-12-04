@@ -1,10 +1,10 @@
 from django import forms
+from thisisus.user_choices import HideUserChoicesFormMixin
 from .models import Hands
 from .fields import CARD_CHOICES, ACTION_CHOICES, POSITION_CHOICES, RESULTS_CHOICES
 
 
-
-class HandsForm(forms.ModelForm):
+class HandsForm(HideUserChoicesFormMixin, forms.ModelForm):
     
     result = forms.ChoiceField(
         choices=RESULTS_CHOICES,

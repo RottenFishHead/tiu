@@ -1,7 +1,9 @@
 from django import forms
+from thisisus.user_choices import HideUserChoicesFormMixin
 from .models import Income
 
-class IncomeForm(forms.ModelForm):
+
+class IncomeForm(HideUserChoicesFormMixin, forms.ModelForm):
     class Meta:
         model = Income
         fields = ['user', 'source', 'amount', 'location', 'created']

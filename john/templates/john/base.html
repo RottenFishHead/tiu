@@ -181,9 +181,25 @@
             </li>
           </ul>
         </li>
-        <li class="nav-item me-3">
-          <a class="nav-link" href="{% url 'admin:index' %}">Admin</a>
+        {% if user.username != "Uschi" %}
+          <li class="nav-item me-3">
+            <a class="nav-link" href="{% url 'admin:index' %}">Admin</a>
+          </li>
+        {% endif %}
+      </ul>
+      <ul class="navbar-nav ms-auto">
+        {% if user.is_authenticated %}
+        <li class="nav-item">
+          <form method="post" action="{% url 'logout' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="nav-link btn btn-link">Logout</button>
+          </form>
         </li>
+        {% else %}
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'login' %}">Login</a>
+        </li>
+        {% endif %}
       </ul>
     </div>
   </div>

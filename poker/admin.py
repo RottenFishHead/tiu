@@ -4,11 +4,15 @@ from .models import PokerSession, Casino, PlayerTag, PlayerProfile, PlayerTenden
     PlayerObservation, ExploitTag, PlayerExploit, PokerNote, PokerNoteKeyword, StopIt
 from django.db.models import Sum, F
 from django.template.response import TemplateResponse
+from thisisus.user_choices import (
+    HideUserChoicesAdminMixin,
+    HideUserRelatedFieldListFilter,
+)
 
 @admin.register(PokerSession)
-class PokerSessionAdmin(admin.ModelAdmin):
+class PokerSessionAdmin(HideUserChoicesAdminMixin, admin.ModelAdmin):
     list_display = ['player', 'casino', 'stakes', 'hours', 'win_loss', 'win_rate_per_hour']
-    list_filter = ['player', 'casino', ]
+    list_filter = [('player', HideUserRelatedFieldListFilter), 'casino']
     search_fields = ['player__username', 'casino__name']
     date_hierarchy = 'date'
     ordering = [ 'date']
@@ -92,7 +96,7 @@ class PlayerExploitAdmin(admin.ModelAdmin):
 
 
 @admin.register(PokerNote)
-class PokerNoteAdmin(admin.ModelAdmin):
+class PokerNoteAdmin(HideUserChoicesAdminMixin, admin.ModelAdmin):
     list_display = ("player", "title", "is_important", "updated")
     search_fields = ("title", "note", "keywords__name", "player__username")
     list_filter = ("is_important", "keywords")
