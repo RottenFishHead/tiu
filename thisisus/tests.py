@@ -21,18 +21,30 @@ class AppAccessTests(TestCase):
         response = self.client.get(reverse("login"))
         self.assertEqual(response.status_code, 200)
 
-    def test_all_authenticated_users_can_access_john_app(self):
+    def test_non_admin_users_can_access_bill_pages_but_not_dashboard(self):
         user = self.user_model.objects.create_user(username="regular-user", password="pass")
         self.client.force_login(user)
 
-        self.assertEqual(self.client.get(reverse("john:dashboard")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("john:bill_list")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("john:dashboard")).status_code, 403)
         self.assertEqual(self.client.get("/blog/").status_code, 200)
+
+    def test_staff_users_can_access_john_dashboard(self):
+        admin = self.user_model.objects.create_user(
+            username="john-admin",
+            password="pass",
+            is_staff=True,
+        )
+        self.client.force_login(admin)
+
+        self.assertEqual(self.client.get(reverse("john:dashboard")).status_code, 200)
 
     def test_uschi_can_access_john_but_not_other_apps(self):
         uschi = self.user_model.objects.create_user(username="Uschi", password="pass")
         self.client.force_login(uschi)
 
-        self.assertEqual(self.client.get(reverse("john:dashboard")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("john:bill_list")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("john:dashboard")).status_code, 403)
         for path in (
             "/admin/",
             "/blog/",
@@ -47,7 +59,7 @@ class AppAccessTests(TestCase):
                 self.assertEqual(self.client.get(path).status_code, 403)
         self.assertRedirects(
             self.client.get("/"),
-            reverse("john:dashboard"),
+            reverse("john:bill_list"),
             fetch_redirect_response=False,
         )
         self.assertRedirects(
@@ -66,6 +78,6 @@ class AppAccessTests(TestCase):
 
         self.assertRedirects(
             response,
-            reverse("john:dashboard"),
+            reverse("john:bill_list"),
             fetch_redirect_response=False,
         )

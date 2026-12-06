@@ -61,9 +61,9 @@
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
   <div class="container">
-    <a class="navbar-brand fw-semibold" href="{% url 'index' %}">
-      Home
-    </a>
+    {% if user.is_staff %}
+      <a class="navbar-brand fw-semibold" href="{% url 'index' %}">Home</a>
+    {% endif %}
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
             data-bs-target="#navbarJohn" aria-controls="navbarJohn"
@@ -73,11 +73,6 @@
 
     <div class="collapse navbar-collapse" id="navbarJohn">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <!-- Dashboard -->
-        <li class="nav-item me-3">
-          <a class="nav-link" href="{% url 'john:dashboard' %}">Dashboard</a>
-        </li>
-
         <!-- Bills dropdown -->
         <li class="nav-item dropdown me-3">
           <a class="nav-link dropdown-toggle" href="#" id="billsDropdown"
@@ -101,10 +96,20 @@
                 Add Bill
               </a>
             </li>
+          </ul>
+        </li>
 
-            <li><hr class="dropdown-divider"></li>
+        {% if user.is_staff %}
+        <li class="nav-item me-3">
+          <a class="nav-link" href="{% url 'john:dashboard' %}">Dashboard</a>
+        </li>
 
-            <li><h6 class="dropdown-header">Reports</h6></li>
+        <li class="nav-item dropdown me-3">
+          <a class="nav-link dropdown-toggle" href="#" id="billReportsDropdown"
+             role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Bill Reports
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="billReportsDropdown">
             <li>
               <a class="dropdown-item" href="{% url 'john:monthly_summary' %}">
                 Monthly Summary
@@ -181,10 +186,9 @@
             </li>
           </ul>
         </li>
-        {% if user.username != "Uschi" %}
-          <li class="nav-item me-3">
-            <a class="nav-link" href="{% url 'admin:index' %}">Admin</a>
-          </li>
+        <li class="nav-item me-3">
+          <a class="nav-link" href="{% url 'admin:index' %}">Admin</a>
+        </li>
         {% endif %}
       </ul>
       <ul class="navbar-nav ms-auto">

@@ -11,6 +11,15 @@ from django.utils.deprecation import MiddlewareMixin
 class AppAccessMiddleware(MiddlewareMixin):
     AUTH_URL_NAMES = {"login", "logout", "logout_confirm"}
     JOHN_URL_PREFIX = "/john/"
+    JOHN_NON_ADMIN_URL_NAMES = {
+        "bill_list",
+        "paid_bills",
+        "bill_create",
+        "bill_detail",
+        "bill_edit",
+        "pay_bill",
+        "bill_delete",
+    }
 
     def process_request(self, request):
         static_url = urlsplit(settings.STATIC_URL).path
@@ -35,6 +44,13 @@ class AppAccessMiddleware(MiddlewareMixin):
                 return None
             return redirect_to_login(request.get_full_path(), settings.LOGIN_URL)
 
+        if (
+            is_john_app
+            and not request.user.is_staff
+            and url_name not in self.JOHN_NON_ADMIN_URL_NAMES
+        ):
+            return HttpResponseForbidden()
+
         is_uschi = request.user.get_username() == "Uschi"
         if is_john_app:
             return None
@@ -43,7 +59,8 @@ class AppAccessMiddleware(MiddlewareMixin):
             if url_name in self.AUTH_URL_NAMES:
                 return None
             if request.path_info == "/":
-                return redirect(reverse("john:dashboard"))
+                destination = "john:dashboard" if request.user.is_staff else "john:bill_list"
+                return redirect(reverse(destination))
             return HttpResponseForbidden()
 
         return None
