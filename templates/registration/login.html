@@ -1,10 +1,12 @@
-{% extends "poker/base.html" %}
+{% extends "registration/base.html" %}
+
+{% block title %}Login – This Is Us{% endblock %}
 
 {% block content %}
-<div class="container" style="max-width: 520px;">
-  <div class="card shadow-sm mt-4">
+<div class="mx-auto" style="max-width: 520px;">
+  <div class="card shadow-sm">
     <div class="card-body">
-      <h1 class="h4 mb-3">Poker Login</h1>
+      <h1 class="h4 mb-3">Login</h1>
       {% if form.errors %}
       <div class="alert alert-danger" role="alert">
         Invalid username or password.

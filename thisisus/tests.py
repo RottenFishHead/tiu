@@ -20,6 +20,19 @@ class AppAccessTests(TestCase):
     def test_login_page_remains_public(self):
         response = self.client.get(reverse("login"))
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Home")
+        self.assertContains(response, "Login")
+        self.assertNotContains(response, "Poker Home")
+
+    def test_authenticated_login_page_shows_logout_without_poker_navigation(self):
+        user = self.user_model.objects.create_user(username="regular-user", password="pass")
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("login"))
+
+        self.assertContains(response, "Home")
+        self.assertContains(response, "Logout")
+        self.assertNotContains(response, "Poker Home")
 
     def test_non_admin_users_can_access_bill_pages_but_not_dashboard(self):
         user = self.user_model.objects.create_user(username="regular-user", password="pass")

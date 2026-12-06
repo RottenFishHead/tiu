@@ -1,8 +1,10 @@
-{% extends "poker/base.html" %}
+{% extends "registration/base.html" %}
+
+{% block title %}Confirm Logout – This Is Us{% endblock %}
 
 {% block content %}
-<div class="container" style="max-width: 520px;">
-  <div class="card shadow-sm mt-4">
+<div class="mx-auto" style="max-width: 520px;">
+  <div class="card shadow-sm">
     <div class="card-body">
       <h1 class="h4 mb-2">Confirm Logout</h1>
       <p class="text-muted mb-3">Are you sure you want to sign out?</p>
@@ -11,7 +13,7 @@
           {% csrf_token %}
           <button type="submit" class="btn btn-danger">Sign Out</button>
         </form>
-        <a class="btn btn-outline-secondary" href="{% url 'poker:home' %}">Cancel</a>
+        <a class="btn btn-outline-secondary" href="{% url 'index' %}">Cancel</a>
       </div>
     </div>
   </div>
