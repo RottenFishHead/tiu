@@ -22,6 +22,7 @@ class AppAccessTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Home")
         self.assertContains(response, "Login")
+        self.assertNotContains(response, "Hi,")
         self.assertNotContains(response, "Poker Home")
 
     def test_authenticated_login_page_shows_logout_without_poker_navigation(self):
@@ -31,6 +32,7 @@ class AppAccessTests(TestCase):
         response = self.client.get(reverse("login"))
 
         self.assertContains(response, "Home")
+        self.assertContains(response, "Hi, regular-user")
         self.assertContains(response, "Logout")
         self.assertNotContains(response, "Poker Home")
 

@@ -59,7 +59,7 @@
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
   <div class="container">
     {% if user.is_staff and user.username != "Uschi" %}
       <a class="navbar-brand fw-semibold" href="{% url 'index' %}">Home</a>
