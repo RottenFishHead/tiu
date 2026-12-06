@@ -87,6 +87,55 @@ class ScheduledBillTests(TestCase):
             with self.subTest(view=view_name):
                 self.assertEqual(self.client.get(reverse(f"john:{view_name}")).status_code, 403)
 
+    def test_only_john_admin_can_edit_payment_instructions(self):
+        bill = Bill.objects.create(
+            name="Monthly insurance",
+            amount="125.00",
+            due_day=20,
+            account=self.account,
+            payment_instructions="Pay through the provider portal.",
+        )
+        user = get_user_model().objects.create_user(username="bill-user", password="pass")
+        self.client.force_login(user)
+
+        edit_url = reverse("john:bill_edit", args=(bill.pk,))
+        response = self.client.get(edit_url)
+        self.assertContains(response, "Pay through the provider portal.")
+        self.assertNotContains(response, 'name="payment_instructions"')
+
+        update_data = {
+            "name": bill.name,
+            "amount": "125.00",
+            "due_day": "20",
+            "scheduled_date": "",
+            "account": self.account.pk,
+            "notes": "",
+            "payment_instructions": "Changed by a non-admin.",
+        }
+        response = self.client.post(edit_url, update_data)
+        self.assertRedirects(response, reverse("john:bill_list"), fetch_redirect_response=False)
+        bill.refresh_from_db()
+        self.assertEqual(bill.payment_instructions, "Pay through the provider portal.")
+
+        create_data = {
+            **update_data,
+            "name": "New bill",
+            "payment_instructions": "Added by a non-admin.",
+        }
+        response = self.client.post(reverse("john:bill_create"), create_data)
+        self.assertRedirects(response, reverse("john:bill_list"), fetch_redirect_response=False)
+        self.assertEqual(Bill.objects.get(name="New bill").payment_instructions, "")
+
+        self.client.force_login(self.admin)
+        response = self.client.get(edit_url)
+        self.assertContains(response, 'name="payment_instructions"')
+
+        update_data["payment_instructions"] = "Updated by the administrator."
+        response = self.client.post(edit_url, update_data)
+        self.assertRedirects(response, reverse("john:bill_list"), fetch_redirect_response=False)
+        bill.refresh_from_db()
+        self.assertEqual(bill.payment_instructions, "Updated by the administrator.")
+
     def test_non_admin_john_navbar_only_shows_bill_navigation(self):
         user = get_user_model().objects.create_user(username="bill-user", password="pass")
         self.client.force_login(user)

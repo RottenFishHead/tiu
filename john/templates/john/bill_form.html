@@ -8,14 +8,14 @@
 {% endblock %}
 
 {% block content %}
-  <div class="row">
-    <div class="col-lg-8 col-xl-6">
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <form method="post" novalidate>
-            {% csrf_token %}
-
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card shadow-sm">
+          <div class="card-body">
             {% for field in form %}
+              {% if field.name != "payment_instructions" %}
               <div class="mb-3">
                 <label class="form-label" for="{{ field.id_for_label }}">
                   {{ field.label }}
@@ -31,6 +31,7 @@
                   <div class="text-danger small">{{ error }}</div>
                 {% endfor %}
               </div>
+              {% endif %}
             {% endfor %}
 
             <div class="d-flex justify-content-between mt-3">
@@ -41,9 +42,44 @@
                 Save Bill
               </button>
             </div>
-          </form>
+          </div>
         </div>
       </div>
+
+      <div class="col-lg-4">
+        {% if can_edit_payment_instructions %}
+          <section class="card border-primary shadow-sm">
+            <div class="card-header bg-primary-subtle">
+              <h2 class="h6 mb-0">Payment Instructions</h2>
+            </div>
+            <div class="card-body">
+              <label class="form-label" for="{{ form.payment_instructions.id_for_label }}">
+                Instructions
+              </label>
+              {{ form.payment_instructions }}
+              {% if form.payment_instructions.help_text %}
+                <div class="form-text">{{ form.payment_instructions.help_text }}</div>
+              {% endif %}
+              {% for error in form.payment_instructions.errors %}
+                <div class="text-danger small">{{ error }}</div>
+              {% endfor %}
+            </div>
+          </section>
+        {% else %}
+          <aside class="card border-primary shadow-sm">
+            <div class="card-header bg-primary-subtle">
+              <h2 class="h6 mb-0">Payment Instructions</h2>
+            </div>
+            <div class="card-body">
+              {% if payment_instructions %}
+                <div style="white-space: pre-wrap;">{{ payment_instructions }}</div>
+              {% else %}
+                <p class="text-muted mb-0">No payment instructions provided.</p>
+              {% endif %}
+            </div>
+          </aside>
+        {% endif %}
+      </div>
     </div>
-  </div>
+  </form>
 {% endblock %}

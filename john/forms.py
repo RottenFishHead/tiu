@@ -14,7 +14,7 @@ class BootstrapFormMixin:
                 widget.attrs["class"] = (existing + " form-control").strip()
 
 
-class BillForm(forms.ModelForm):
+class BillForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Bill
         fields = [
@@ -30,7 +30,7 @@ class BillForm(forms.ModelForm):
         widgets = {
             "due_day": forms.NumberInput(attrs={"type": "number", "min": 1, "max": 31}),
             "scheduled_date": forms.DateInput(attrs={"type": "date"}),
-            "payment_instructions": forms.Textarea(attrs={"rows": 3}),
+            "payment_instructions": forms.Textarea(attrs={"rows": 5}),
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
         help_texts = {
@@ -38,15 +38,15 @@ class BillForm(forms.ModelForm):
             "scheduled_date": "For a one-time bill, choose its exact due date instead.",
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(
+        self,
+        *args,
+        can_edit_payment_instructions=False,
+        **kwargs,
+    ):
         super().__init__(*args, **kwargs)
-        # Payment instructions are set when the bill is created; after that
-        # they can only be changed in the admin. A disabled field ignores any
-        # submitted value and keeps the instance's existing value.
-        if self.instance and self.instance.pk:
-            field = self.fields["payment_instructions"]
-            field.disabled = True
-            field.help_text = "Read only. Payment instructions can only be changed in the admin."
+        if not can_edit_payment_instructions:
+            self.fields["payment_instructions"].disabled = True
 
 
 class PayBillForm(BootstrapFormMixin, forms.ModelForm):

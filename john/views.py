@@ -19,6 +19,7 @@ from .forms import (
     MileageEntryForm,
     AccountDepositForm,
 )
+from .permissions import is_john_admin
 from datetime import timedelta, date
 from django.db.models import Sum, Q
 from decimal import Decimal
@@ -220,14 +221,29 @@ def bill_create(request):
     """
     Create a new bill.
     """
+    can_edit_payment_instructions = is_john_admin(request.user)
     if request.method == "POST":
-        form = BillForm(request.POST)
+        form = BillForm(
+            request.POST,
+            can_edit_payment_instructions=can_edit_payment_instructions,
+        )
         if form.is_valid():
             form.save()
             return redirect("john:bill_list")
     else:
-        form = BillForm()
-    return render(request, "john/bill_form.html", {"form": form, "title": "Add Bill"})
+        form = BillForm(
+            can_edit_payment_instructions=can_edit_payment_instructions,
+        )
+    return render(
+        request,
+        "john/bill_form.html",
+        {
+            "form": form,
+            "title": "Add Bill",
+            "can_edit_payment_instructions": can_edit_payment_instructions,
+            "payment_instructions": form.instance.payment_instructions,
+        },
+    )
 
 
 def bill_detail(request, pk):
@@ -249,19 +265,32 @@ def bill_edit(request, pk):
     Edit an existing bill.
     """
     bill = get_object_or_404(Bill, pk=pk)
+    can_edit_payment_instructions = is_john_admin(request.user)
 
     if request.method == "POST":
-        form = BillForm(request.POST, instance=bill)
+        form = BillForm(
+            request.POST,
+            instance=bill,
+            can_edit_payment_instructions=can_edit_payment_instructions,
+        )
         if form.is_valid():
             form.save()
             return redirect("john:bill_list")
     else:
-        form = BillForm(instance=bill)
+        form = BillForm(
+            instance=bill,
+            can_edit_payment_instructions=can_edit_payment_instructions,
+        )
 
     return render(
         request,
         "john/bill_form.html",
-        {"form": form, "title": f"Edit Bill: {bill.name}"},
+        {
+            "form": form,
+            "title": f"Edit Bill: {bill.name}",
+            "can_edit_payment_instructions": can_edit_payment_instructions,
+            "payment_instructions": form.instance.payment_instructions,
+        },
     )
 
 

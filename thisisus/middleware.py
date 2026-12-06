@@ -7,6 +7,8 @@ from django.shortcuts import redirect
 from django.urls import Resolver404, resolve, reverse
 from django.utils.deprecation import MiddlewareMixin
 
+from john.permissions import is_john_admin
+
 
 class AppAccessMiddleware(MiddlewareMixin):
     AUTH_URL_NAMES = {"login", "logout", "logout_confirm"}
@@ -44,12 +46,9 @@ class AppAccessMiddleware(MiddlewareMixin):
                 return None
             return redirect_to_login(request.get_full_path(), settings.LOGIN_URL)
 
-        is_john_admin = (
-            request.user.is_staff and request.user.get_username() != "Uschi"
-        )
         if (
             is_john_app
-            and not is_john_admin
+            and not is_john_admin(request.user)
             and url_name not in self.JOHN_NON_ADMIN_URL_NAMES
         ):
             return HttpResponseForbidden()
