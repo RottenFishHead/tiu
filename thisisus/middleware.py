@@ -44,9 +44,12 @@ class AppAccessMiddleware(MiddlewareMixin):
                 return None
             return redirect_to_login(request.get_full_path(), settings.LOGIN_URL)
 
+        is_john_admin = (
+            request.user.is_staff and request.user.get_username() != "Uschi"
+        )
         if (
             is_john_app
-            and not request.user.is_staff
+            and not is_john_admin
             and url_name not in self.JOHN_NON_ADMIN_URL_NAMES
         ):
             return HttpResponseForbidden()
@@ -59,8 +62,7 @@ class AppAccessMiddleware(MiddlewareMixin):
             if url_name in self.AUTH_URL_NAMES:
                 return None
             if request.path_info == "/":
-                destination = "john:dashboard" if request.user.is_staff else "john:bill_list"
-                return redirect(reverse(destination))
+                return redirect(reverse("john:bill_list"))
             return HttpResponseForbidden()
 
         return None

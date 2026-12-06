@@ -40,11 +40,18 @@ class AppAccessTests(TestCase):
         self.assertEqual(self.client.get(reverse("john:dashboard")).status_code, 200)
 
     def test_uschi_can_access_john_but_not_other_apps(self):
-        uschi = self.user_model.objects.create_user(username="Uschi", password="pass")
+        uschi = self.user_model.objects.create_user(
+            username="Uschi",
+            password="pass",
+            is_staff=True,
+        )
         self.client.force_login(uschi)
 
         self.assertEqual(self.client.get(reverse("john:bill_list")).status_code, 200)
         self.assertEqual(self.client.get(reverse("john:dashboard")).status_code, 403)
+        bill_page = self.client.get(reverse("john:bill_list"))
+        self.assertNotContains(bill_page, reverse("john:account_withdrawal_list"))
+        self.assertNotContains(bill_page, "Reports")
         for path in (
             "/admin/",
             "/blog/",
