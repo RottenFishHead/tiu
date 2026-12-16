@@ -2,238 +2,163 @@
 {% load crispy_forms_tags %}
 
 {% block content %}
-
 <style>
-
-.card {
-  margin-bottom: 10px;
-}
-.hero {
-  background-color: #B6D6A8;
-}
-.villian {
-  background-color: #B66367;
-}
-
-.preflop {
-  background-color: #D5E4EE;
-
-}
-.flop {
-  background-color: #B7D8C1;
-
-}
-.turn {
-  background-color: #F1CB7D;
-
-}
-.river {
-  background-color: #F5B6AC;
-
-}
+  .action-row {
+    border-bottom: 1px solid #dee2e6;
+  }
 </style>
 
-<div class='container bg-light'>
-  <h2>Add Hand</h2>
-
-  <form method="POST" class="post-form" enctype="multipart/form-data">
+<main class="container py-3">
+  <h1 class="h2">{% if form.instance.pk %}Edit{% else %}Add{% endif %} Hand</h1>
+  <form method="post" class="post-form">
     {% csrf_token %}
-    <div hidden>
-    <p>{{ form.session|as_crispy_field }}</p>
-    <p>{{ form.hero|as_crispy_field }}</p>
-  </div> 
-    <p style="width: 50px;">{{ form.result|as_crispy_field }}</p>
-    <p>{{ form.effective|as_crispy_field }}</p>
+    {{ form.session.as_hidden }}
+    {{ form.hero.as_hidden }}
+    {{ form.non_field_errors }}
 
-      <div class="col-sm-6 mb-3 mb-sm-4">
-    <div class="card hero w-75 ">
+    <div class="card mb-3">
+      <div class="card-header">Hand details</div>
       <div class="card-body">
-        <h5 class="card-title">Hero Hand</h5>
-      </div>
-      <ul class="list-group list-group-flush">
-        <div class="row m-3">
-          <div class="col-sm">
-        <li class="list-group-item mr-2" style="width: 130px;">{{ form.hero_card_1|as_crispy_field }}</li> 
-          </div>
-          <div class="col-sm">
-            <li class="list-group-item mr-2" style="width: 130px;">{{ form.hero_card_2|as_crispy_field }}</li>
-          </div>
-          </div>
-          <div class="row m-3">
-            <div class="col-sm">
-        <li class="list-group-item" style="width: 130px;">{{ form.hero_position|as_crispy_field }}</li>
-            </div>
-            <div class="col-sm">
-        <li class="list-group-item" style="width: 130px;">{{ form.hero_stack|as_crispy_field }}</li>
-            </div>
-      </ul>
-      
-    </div>
-  </div>
-  <div class="col-sm-6 mb-3 mb-sm-0">
-    <div class="card villian w-75" style="width: 18rem;">
-      <div class="card-body">
-        <h5 class="card-title">Villian Hand</h5>
-        <p class="card-text">{{ form.villian_image|as_crispy_field }} </p>
-      </div>
-      <ul class="list-group list-group-flush">
-        <div class="row m-3">
-          <div class="col-sm">
-        <li class="list-group-item mr-2" style="width: 130px;">{{ form.villian_card_1|as_crispy_field }}</li> 
-          </div>
-          <div class="col-sm">
-            <li class="list-group-item mr-2" style="width: 130px;">{{ form.villian_card_2|as_crispy_field }}</li>
-          </div>
-          </div>
-          <div class="row m-3">
-            <div class="col-sm">
-        <li class="list-group-item" style="width: 130px;">{{ form.villian_position|as_crispy_field }}</li>
-            </div>
-            <div class="col-sm">
-        <li class="list-group-item" style="width: 130px;">{{ form.villian_stack|as_crispy_field }}</li>
-            </div>
-      </ul>
-    
-    </div>
-  </div>
-<div class="col-sm-6 mb-3">
-<div class="card preflop w-75">
-  <div class="card-body">
-    <h5 class="card-title">Preflop Action</h5>
-    <p class="card-text">
-      <div class='row'>
-        <div class="col-sm">
-          <li class="list-group-item mr-2" style="width: 150px;">{{ form.preflop_action_h|as_crispy_field }}</li> 
-        </div>
-        <div class="col-sm">
-          <li class="list-group-item mr-2" style="width: 150px;">{{ form.preflop_bet_h|as_crispy_field }}</li> 
-        </div>
-        <div class="col-sm">
-          <li class="list-group-item mr-2" style="width: 150px;">{{ form.preflop_action_v|as_crispy_field }}</li> 
-        </div>
-        <div class="col-sm">
-          <li class="list-group-item mr-2" style="width: 150px;">{{ form.preflop_bet_v|as_crispy_field }}</li> 
-        </div>
-        <div class="col-sm">
-          <li class="list-group-item mr-2" style="width: 150px;">{{ form.preflop_callers|as_crispy_field }}</li> 
+        <div class="row">
+          <div class="col-md-6">{{ form.result|as_crispy_field }}</div>
+          <div class="col-md-6">{{ form.effective|as_crispy_field }}</div>
         </div>
       </div>
-    </p>
-  </div>
-</div>
-</div>
-  <div class="col-sm-6 mb-3 mb-sm-0">
-    <div class="card flop w-75">
-      <div class="card-body">
-        <h5 class="card-title">Flop Action</h5>
-        <ul class="list-group list-group-flush">
-          <div class="row">
-            <div class="col-sm">
-          <li class="list-group-item mr-2" style="width: 120px;">{{ form.flop1|as_crispy_field }}</li> 
-            </div>
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 120px;">{{ form.flop2|as_crispy_field }}</li>
-            </div>
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 120px;">{{ form.flop3|as_crispy_field }}</li>
-            </div>
-            </div>
-        </ul>
-        <p class="card-text">
-          <div class='row'>
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 150px;">{{ form.flop_action_h|as_crispy_field }}</li> 
-            </div>
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 150px;">{{ form.flop_bet_h|as_crispy_field }}</li> 
-            </div>
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 150px;">{{ form.flop_action_v|as_crispy_field }}</li> 
-            </div>
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 150px;">{{ form.flop_bet_v|as_crispy_field }}</li> 
-            </div>
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 150px;">{{ form.flop_callers|as_crispy_field }}</li> 
-            </div>
-          </div>
-        </p>
-      </div>
     </div>
-  </div>
-  <div class="col-sm-6 mb-3 mb-sm-0">
-    <div class="card turn w-75">
-      <div class="card-body">
-        <h5 class="card-title">Turn Action</h5>
-        <ul class="list-group list-group-flush">
-          <div class="row">
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 120px;">{{ form.turn|as_crispy_field }}</li> 
-            </div>
-          </div>
-        </ul>
-        <p class="card-text">
-          <div class="row">
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 150px;">{{ form.turn_action_h|as_crispy_field }}</li> 
-            </div>
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 150px;">{{ form.turn_bet_h|as_crispy_field }}</li> 
-            </div>
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 150px;">{{ form.turn_action_v|as_crispy_field }}</li> 
-            </div>
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 150px;">{{ form.turn_bet_v|as_crispy_field }}</li> 
-            </div>
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 150px;">{{ form.turn_callers|as_crispy_field }}</li> 
-            </div>
-          </div>
-        </p>
-      </div>
-    </div>
-  </div>
-  <div class="col-sm-6 mb-3 mb-sm-0">
-    <div class="card river w-75">
-      <div class="card-body">
-        <h5 class="card-title">River Action</h5>
-        <ul class="list-group list-group-flush">
-          <div class="row">
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 120px;">{{ form.river|as_crispy_field }}</li> 
-            </div>
-          </div>
-        </ul>
-        <p class="card-text">
-          <div class="row">
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 150px;">{{ form.river_action_h|as_crispy_field }}</li> 
-            </div>
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 150px;">{{ form.river_bet_h|as_crispy_field }}</li> 
-            </div>
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 150px;">{{ form.river_action_v|as_crispy_field }}</li> 
-            </div>
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 150px;">{{ form.river_bet_v|as_crispy_field }}</li> 
-            </div>
-            <div class="col-sm">
-              <li class="list-group-item mr-2" style="width: 150px;">{{ form.river_callers|as_crispy_field }}</li> 
-            </div>
-          </div>
-        </p>
-      </div>
-    </div>
-  </div>
 
-<h4 class="mt-4">Notes on Hand</h4>
-<p> {{ form.notes|as_crispy_field }} </p>
-<div class="mt-4">
-    <button type="submit">Save</button>
-</div>
-</div>
+    <div class="row g-3 mb-3">
+      <section class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header">Hero</div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">{{ form.hero_card_1|as_crispy_field }}</div>
+              <div class="col-md-6">{{ form.hero_card_2|as_crispy_field }}</div>
+              <div class="col-md-6">{{ form.hero_position|as_crispy_field }}</div>
+              <div class="col-md-6">{{ form.hero_stack|as_crispy_field }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header">Villain</div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">{{ form.villian_image|as_crispy_field }}</div>
+              <div class="col-md-6">{{ form.villian_card_1|as_crispy_field }}</div>
+              <div class="col-md-6">{{ form.villian_card_2|as_crispy_field }}</div>
+              <div class="col-md-6">{{ form.villian_position|as_crispy_field }}</div>
+              <div class="col-md-6">{{ form.villian_stack|as_crispy_field }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card mb-3">
+      <div class="card-header">Board</div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-4">{{ form.flop1|as_crispy_field }}</div>
+          <div class="col-md-4">{{ form.flop2|as_crispy_field }}</div>
+          <div class="col-md-4">{{ form.flop3|as_crispy_field }}</div>
+          <div class="col-md-6">{{ form.turn|as_crispy_field }}</div>
+          <div class="col-md-6">{{ form.river|as_crispy_field }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="action-formset" class="card mb-3" data-prefix="{{ action_formset.prefix }}">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Action sequence</span>
+        <button id="add-action" class="btn btn-sm btn-outline-primary" type="button">Add action</button>
+      </div>
+      <div class="card-body">
+        <p class="text-muted">Add actions in the order they happened. Each row records the street, player, action, and amount.</p>
+        {{ action_formset.management_form }}
+        {{ action_formset.non_form_errors }}
+        <div id="action-rows">
+          {% for action_form in action_formset %}
+            <div class="action-row row g-2 align-items-end py-2">
+              {% for hidden_field in action_form.hidden_fields %}{{ hidden_field }}{% endfor %}
+              <div class="col-md-3">{{ action_form.street|as_crispy_field }}</div>
+              <div class="col-md-3">{{ action_form.actor|as_crispy_field }}</div>
+              <div class="col-md-3">{{ action_form.action|as_crispy_field }}</div>
+              <div class="col-md-2">{{ action_form.amount|as_crispy_field }}</div>
+              <div class="col-md-1">
+                <div class="d-none">{{ action_form.DELETE }}</div>
+                <button class="btn btn-outline-danger remove-action mb-3" type="button">Remove</button>
+              </div>
+              {{ action_form.non_field_errors }}
+            </div>
+          {% endfor %}
+        </div>
+        <template id="empty-action-form">
+          {% with action_form=action_formset.empty_form %}
+            <div class="action-row row g-2 align-items-end py-2">
+              {% for hidden_field in action_form.hidden_fields %}{{ hidden_field }}{% endfor %}
+              <div class="col-md-3">{{ action_form.street|as_crispy_field }}</div>
+              <div class="col-md-3">{{ action_form.actor|as_crispy_field }}</div>
+              <div class="col-md-3">{{ action_form.action|as_crispy_field }}</div>
+              <div class="col-md-2">{{ action_form.amount|as_crispy_field }}</div>
+              <div class="col-md-1">
+                <div class="d-none">{{ action_form.DELETE }}</div>
+                <button class="btn btn-outline-danger remove-action mb-3" type="button">Remove</button>
+              </div>
+            </div>
+          {% endwith %}
+        </template>
+        <h3 class="h6 mt-3">Other callers by street</h3>
+        <div class="row">
+          <div class="col-md-3">{{ form.preflop_callers|as_crispy_field }}</div>
+          <div class="col-md-3">{{ form.flop_callers|as_crispy_field }}</div>
+          <div class="col-md-3">{{ form.turn_callers|as_crispy_field }}</div>
+          <div class="col-md-3">{{ form.river_callers|as_crispy_field }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card mb-3">
+      <div class="card-header">Notes</div>
+      <div class="card-body">{{ form.notes|as_crispy_field }}</div>
+    </section>
+
+    <button class="btn btn-primary" type="submit">Save hand</button>
   </form>
+</main>
 
+<script>
+  (() => {
+    const formset = document.getElementById("action-formset");
+    const rows = document.getElementById("action-rows");
+    const template = document.getElementById("empty-action-form");
+    const addButton = document.getElementById("add-action");
+    const prefix = formset.dataset.prefix;
+    const totalForms = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
+
+    const bindRemove = (row) => {
+      const deleteField = row.querySelector('input[name$="-DELETE"]');
+      if (deleteField && deleteField.checked) {
+        row.hidden = true;
+      }
+      row.querySelector(".remove-action").addEventListener("click", () => {
+        if (deleteField) {
+          deleteField.checked = true;
+        }
+        row.hidden = true;
+      });
+    };
+
+    rows.querySelectorAll(".action-row").forEach(bindRemove);
+
+    addButton.addEventListener("click", () => {
+      const index = Number(totalForms.value);
+      const html = template.innerHTML.replace(/__prefix__/g, index);
+      rows.insertAdjacentHTML("beforeend", html);
+      totalForms.value = index + 1;
+      bindRemove(rows.lastElementChild);
+    });
+  })();
+</script>
 {% endblock %}

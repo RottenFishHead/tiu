@@ -1,3 +1,8 @@
 from django.contrib import admin
+from hands.models import Hands
 
-# Register your models here.
+class HandsAdmin(admin.ModelAdmin):
+    list_display = ('session','hero', 'result',)
+    search_fields = ('hero',)
+
+admin.site.register(Hands, HandsAdmin)

@@ -38,14 +38,16 @@ STACK_CHOICES = (
 )
 
 ACTION_CHOICES = (
-    {'call', 'Call'},
-    {'raise', 'Raise'},
-    {'tbet', '3 Bet'},
-    {'fbet', '4 Bet'},
-    {'fvbet', '5 Bet'},
-    {'clr', 'Call Raise'},
-    {'clt', 'Call 3 Bet'},
-    {'clf', 'Call 4 Bet'},
+    ('chk', 'Check'),
+    ('bet', 'Bet'),
+    ('call', 'Call'),
+    ('raise', 'Raise'),
+    ('tbet', '3 Bet'),
+    ('fbet', '4 Bet'),
+    ('fvbet', '5 Bet'),
+    ('clr', 'Call Raise'),
+    ('clt', 'Call 3 Bet'),
+    ('clf', 'Call 4 Bet'),
     ('sh', 'Shove'),
     ('fd', 'Fold'),
 )
@@ -61,8 +63,8 @@ STAKES_CHOICES = (
 )
 
 STREET_CHOICES = (
-    ('PREFLOP','Preflop'),
-    ('FLOP', 'FLOP'),
+    ('PREFLOP', 'Preflop'),
+    ('FLOP', 'Flop'),
     ('TURN', 'Turn'),
     ('RIVER', 'River'),
 )

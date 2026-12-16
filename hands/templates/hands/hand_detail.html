@@ -1,87 +1,114 @@
 {% extends 'poker/base.html' %}
 {% load static %}
 
-
 {% block content %}
 <style>
+  .hand-detail .card-image {
+    width: 3.75rem;
+    height: auto;
+    margin: 0.2rem;
+  }
 
-    img {
-        margin: 5px;
-    }
-    .row {
-        border-style: inset;
-        margin-top: 10px;
-    }
-
+  .hand-detail .street-action {
+    border-left: 0.25rem solid #198754;
+    padding-left: 1rem;
+  }
 </style>
 
-<div class="container text-left ml-6" style='border-style: inset;'>
-
-  <p>Session: {{ hand.session }}</p>
-  <p>Player: {{ hand.hero }}</p>
-  <p>Effective Stack: {{ hand.effective }}</p>
-  <p>Result: {{ hand.result }}</p>
-
-  <p>Preflop Action: <br>
-    {{ hand.preflop_action }} </p>
-</div>
-<div class="container text-center">
-    <!-- Stack the columns on mobile by making one full-width and the other half-width -->
-    <div class="row">
-      <div class="col-sm-6">
-        <h2>Hero's Cards</h2>
-        <img src="{% static 'cards/' %}{{ hero_card_1_image_url }}" width="62" height="100"><img src="{% static 'cards/' %}{{ hero_card_2_image_url }}" width="62" height="100">
-        <p>Position: {{ hand.hero_position }}</p>
-        <p>Stack: ${{ hand.hero_stack }}</p>
+<main class="container hand-detail py-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-start mb-3">
+    <div>
+      <h1 class="h2 mb-1">Hand #{{ hand.pk }}</h1>
+      <p class="text-muted mb-0">Session #{{ hand.session_id }} · {{ hand.created }}</p>
     </div>
-      <div class="col-sm-6 mt-4">
-        <h2>Villian's Cards ({{ hand.villian_image }})</h2>
-      
-        <img src="{% static 'cards/' %}{{ villian_card_1_image_url }}" width="62" height="100"><img src="{% static 'cards/' %}{{ villian_card_2_image_url }}" width="62" height="100">
-        <p>Position: {{ hand.villian_position }}</p>
-        <p>Stack: ${{ hand.villian_stack }}
+    <span class="badge {% if hand.result == 'won' %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+      {{ hand.get_result_display }}
+    </span>
+  </div>
+
+  <div class="row g-3">
+    <section class="col-md-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5 card-title">Hero · {{ hand.hero }}</h2>
+          <div class="mb-3" aria-label="Hero cards">
+            <img class="card-image" src="{% static 'cards/' %}{{ hero_card_1_image_url }}" alt="{{ hand.get_hero_card_1_display }}">
+            <img class="card-image" src="{% static 'cards/' %}{{ hero_card_2_image_url }}" alt="{{ hand.get_hero_card_2_display }}">
+          </div>
+          <p class="mb-1"><strong>Position:</strong> {{ hand.hero_position }}</p>
+          <p class="mb-0"><strong>Stack:</strong> {{ hand.hero_stack }}</p>
         </div>
-    </div>
-</div>
+      </div>
+    </section>
 
-{% if hand.flop_action %}
-    <div class="container text-left">
-    <!-- Columns start at 50% wide on mobile and bump up to 33.3% wide on desktop -->
-    <div class="row">
-      <div class="col-lg-4">
-        <h3>Flop</h3>
-       <p> <img src="{% static 'cards/' %}{{ flop1_image_url }}" width="62" height="100"><img src="{% static 'cards/' %}{{ flop2_image_url }}" width="62" height="100">
-        <img src="{% static 'cards/' %}{{ flop3_image_url }}" width="62" height="100"></p>
-        <p><b>Action:</b>  {{ hand.flop_action }}</p>
-    </div>
-    {% if hand.turn_action %}
-      <div class="col-lg-4">
-        <h3>Turn</h3>
-        <p> <img src="{% static 'cards/' %}{{ turn_image_url }}" width="62" height="100"></p>
-        <p><b>Action:</b> {{ hand.turn_action }}</p>
+    <section class="col-md-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5 card-title">Villain · {{ hand.get_villian_image_display }}</h2>
+          <div class="mb-3" aria-label="Villain cards">
+            <img class="card-image" src="{% static 'cards/' %}{{ villian_card_1_image_url }}" alt="{{ hand.get_villian_card_1_display }}">
+            <img class="card-image" src="{% static 'cards/' %}{{ villian_card_2_image_url }}" alt="{{ hand.get_villian_card_2_display }}">
+          </div>
+          <p class="mb-1"><strong>Position:</strong> {{ hand.villian_position }}</p>
+          <p class="mb-0"><strong>Stack:</strong> {{ hand.villian_stack }}</p>
+        </div>
       </div>
-      {% if hand.river_action %}
-      <div class="col-lg-4">
-        <h3>River</h3>
-        <p> <img src="{% static 'cards/' %}{{ river_image_url }}" width="62" height="100"></p>
-        <p><b>Action:</b> {{ hand.river_action }}</p>
-      </div>
-    </div>
-      {% endif %}
-      <p></p>
-    {% endif %}
-    <p></p>
-{% endif %}
-  <p></p>
-  </div>
-    <!-- Columns are always 50% wide, on mobile and desktop -->
-  <div class="container text-left mb-4">
-    <div class="row">
-      <div class="col">
-        <h4>Notes</h4>
-        <p> {{ hand.notes }} </p>
-      </div>
-    </div>
-  </div>
+    </section>
 
+    <section class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h5 card-title">Board</h2>
+          <div class="d-flex flex-wrap gap-3 align-items-end">
+            <div>
+              <span class="d-block small text-muted">Flop</span>
+              {% if hand.flop1 %}<img class="card-image" src="{% static 'cards/' %}{{ flop1_image_url }}" alt="{{ hand.get_flop1_display }}">{% endif %}
+              {% if hand.flop2 %}<img class="card-image" src="{% static 'cards/' %}{{ flop2_image_url }}" alt="{{ hand.get_flop2_display }}">{% endif %}
+              {% if hand.flop3 %}<img class="card-image" src="{% static 'cards/' %}{{ flop3_image_url }}" alt="{{ hand.get_flop3_display }}">{% endif %}
+              {% if not hand.flop1 and not hand.flop2 and not hand.flop3 %}<span class="text-muted">Not recorded</span>{% endif %}
+            </div>
+            <div>
+              <span class="d-block small text-muted">Turn</span>
+              {% if hand.turn %}<img class="card-image" src="{% static 'cards/' %}{{ turn_image_url }}" alt="{{ hand.get_turn_display }}">{% else %}<span class="text-muted">Not recorded</span>{% endif %}
+            </div>
+            <div>
+              <span class="d-block small text-muted">River</span>
+              {% if hand.river %}<img class="card-image" src="{% static 'cards/' %}{{ river_image_url }}" alt="{{ hand.get_river_display }}">{% else %}<span class="text-muted">Not recorded</span>{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h5 card-title">Action</h2>
+          {% for group in action_groups %}
+            <section class="street-action {% if not forloop.last %}mb-3{% endif %}">
+              <h3 class="h6">{{ group.label }}</h3>
+              {% if group.actions %}
+                {% for action in group.actions %}
+                  <p class="mb-1">{% include "hands/_action_sentence.html" with actor=action.get_actor_display action=action.action bet=action.amount %}.</p>
+                {% endfor %}
+              {% else %}
+                <p class="text-muted mb-1">No action recorded.</p>
+              {% endif %}
+              {% if group.callers != None %}<p class="small text-muted mb-0">{{ group.callers }} caller{% if group.callers != 1 %}s{% endif %}</p>{% endif %}
+            </section>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h5 card-title">Notes</h2>
+          {% if hand.notes %}<p class="mb-0">{{ hand.notes|linebreaksbr }}</p>{% else %}<p class="text-muted mb-0">No notes.</p>{% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
 {% endblock %}

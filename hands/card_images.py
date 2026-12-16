@@ -1,5 +1,5 @@
 CARD_IMAGES = {
-    'Unk': 'joker_black',
+    'Unk': 'joker_black.svg',
     'As': 'spades_ace.svg',
     '2s': 'spades_2.svg',
     '3s': 'spades_3.svg',

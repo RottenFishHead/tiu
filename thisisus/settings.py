@@ -53,6 +53,8 @@ INSTALLED_APPS = [
     'blog.apps.BlogConfig',
     'hands.apps.HandsConfig',
     'todo.apps.TodoConfig',
+    'crispy_forms',
+    'crispy_bootstrap5',
     'django_plotly_dash.apps.DjangoPlotlyDashConfig',
     'django.contrib.flatpages',
     'django.contrib.sites',

@@ -1,7 +1,8 @@
 from django import forms
+from django.forms import inlineformset_factory
 from thisisus.user_choices import HideUserChoicesFormMixin
-from .models import Hands
-from .fields import CARD_CHOICES, ACTION_CHOICES, POSITION_CHOICES, RESULTS_CHOICES
+from .models import HandAction, Hands
+from .fields import ACTION_CHOICES, CARD_CHOICES, POSITION_CHOICES, RESULTS_CHOICES, STREET_CHOICES
 
 
 class HandsForm(HideUserChoicesFormMixin, forms.ModelForm):
@@ -57,88 +58,52 @@ class HandsForm(HideUserChoicesFormMixin, forms.ModelForm):
 
                                    })                    
                                     )
-    
-    
-    
-    preflop_action_h =  forms.ChoiceField(
-                   label='Hero Action',
-                   choices=ACTION_CHOICES,
-                   required=False
-                  ) 
-    preflop_action_v =  forms.ChoiceField(
-                   label='Villian Action',
-                   choices=ACTION_CHOICES,
-                   required=False
-                  ) 
-    flop_action_h =  forms.ChoiceField(
-                   label='Hero Action',
-                   choices=ACTION_CHOICES,
-                   required=False
-                  ) 
-    flop_action_v =  forms.ChoiceField(
-                   label='Villian Action',
-                   choices=ACTION_CHOICES,
-                   required=False
-                  ) 
-    turn_action_h =  forms.ChoiceField(
-                   label='Hero Action',
-                   choices=ACTION_CHOICES,
-                   required=False
-                  ) 
-    turn_action_v =  forms.ChoiceField(
-                   label='Villian Action',
-                   choices=ACTION_CHOICES,
-                   required=False
-                  )
-    river_action_h =  forms.ChoiceField(
-                   label='Hero Action',
-                   choices=ACTION_CHOICES,
-                   required=False
-                  ) 
-    river_action_v =  forms.ChoiceField(
-                   label='Villian Action',
-                   choices=ACTION_CHOICES,
-                   required=False
-                  ) 
-    
-    preflop_bet_h =  forms.DecimalField(
-                   label='Hero Bet',
-                   required=False
-                   
-                  ) 
-    preflop_bet_v =  forms.DecimalField(
-                   label='Villian Bet',
-                   required=False
-                  ) 
-    flop_bet_h =  forms.DecimalField(
-                   label='Hero Bet',
-                   required=False
-                  ) 
-    flop_bet_v =  forms.DecimalField(
-                   label='Villian Bet',
-                   required=False
-                  ) 
-    turn_bet_h =  forms.DecimalField(
-                   label='Hero Bet',
-                  required=False
-                  ) 
-    turn_bet_v =  forms.DecimalField(
-                   label='Villian Bet',
-                  required=False
-                  )
-    river_bet_h =  forms.DecimalField(
-                   label='Hero Bet',
-                  required=False
-                  ) 
-    river_bet_v =  forms.DecimalField(
-                   label='Villian Bet',
-                 required=False
-                  ) 
-    
     class Meta:
         model = Hands
         fields = '__all__'
-        
 
-       
+
+class HandActionForm(forms.ModelForm):
+    street = forms.ChoiceField(
+        choices=(('', 'Choose a street'),) + STREET_CHOICES,
+        required=False,
+    )
+    actor = forms.ChoiceField(
+        choices=(('', 'Choose a player'),) + HandAction.ACTOR_CHOICES,
+        required=False,
+    )
+    action = forms.ChoiceField(
+        choices=(('', 'Choose an action'),) + ACTION_CHOICES,
+        required=False,
+    )
+    amount = forms.DecimalField(
+        max_digits=6,
+        decimal_places=2,
+        required=False,
+    )
+
+    class Meta:
+        model = HandAction
+        fields = ('street', 'actor', 'action', 'amount')
+
+    def clean(self):
+        cleaned_data = super().clean()
+        has_action_data = any(
+            cleaned_data.get(field)
+            for field in ('street', 'actor', 'action')
+        ) or cleaned_data.get('amount') is not None
+        if has_action_data:
+            for field in ('street', 'actor', 'action'):
+                if not cleaned_data.get(field):
+                    self.add_error(field, 'Choose a street, player, and action.')
+        return cleaned_data
+
+
+HandActionFormSet = inlineformset_factory(
+    Hands,
+    HandAction,
+    form=HandActionForm,
+    extra=1,
+    can_delete=True,
+)
 
