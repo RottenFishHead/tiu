@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.http import HttpResponse
 from django.db import transaction
 from .models import Hands
@@ -95,12 +96,12 @@ def edit_hand(request, hand_id):
     })
 
 @login_required
+@require_POST
 def delete_hand(request, hand_id):
-    hand = get_object_or_404(Hands, id=hand_id)
-    if request.method == 'POST':
-        hand.delete()
-        return redirect('hands:hands_list')  # Replace 'hands_list' with the URL pattern name for the hands list view
-    return render(request, 'hands/hand_confirm_delete.html', {'hand': hand})
+    hand = get_object_or_404(Hands, id=hand_id, hero=request.user)
+    session_id = hand.session_id
+    hand.delete()
+    return redirect('hands:session_hands_list', session_id=session_id)
 
 @login_required
 def hand_detail(request, hand_id):

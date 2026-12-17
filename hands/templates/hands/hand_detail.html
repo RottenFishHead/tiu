@@ -21,9 +21,17 @@
       <h1 class="h2 mb-1">Hand #{{ hand.pk }}</h1>
       <p class="text-muted mb-0">Session #{{ hand.session_id }} · {{ hand.created }}</p>
     </div>
-    <span class="badge {% if hand.result == 'won' %}text-bg-success{% else %}text-bg-secondary{% endif %}">
-      {{ hand.get_result_display }}
-    </span>
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge {% if hand.result == 'won' %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+        {{ hand.get_result_display }}
+      </span>
+      {% if hand.hero == request.user %}
+        <form method="post" action="{% url 'hands:delete_hand' hand.pk %}" onsubmit="return confirm('Delete hand #{{ hand.pk }}? This cannot be undone.');">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-outline-danger" type="submit">Delete hand</button>
+        </form>
+      {% endif %}
+    </div>
   </div>
 
   <div class="row g-3">

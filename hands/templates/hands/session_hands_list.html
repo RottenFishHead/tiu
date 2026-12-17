@@ -25,7 +25,12 @@
         <li>
           <!-- Display hand information here -->
           <a href="{% url 'hands:hand_detail' hand.id %}">Hand #{{ hand.id }}</a> -- {{ hand.get_hero_card_1_display }} {{ hand.get_hero_card_2_display }}
-          <!-- Add more fields as needed -->
+          {% if hand.hero == request.user %}
+            <form method="post" action="{% url 'hands:delete_hand' hand.id %}" class="d-inline ms-2" onsubmit="return confirm('Delete hand #{{ hand.id }}? This cannot be undone.');">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+            </form>
+          {% endif %}
         </li>
         {% endfor %}
     </ul>

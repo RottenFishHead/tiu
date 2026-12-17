@@ -8,6 +8,7 @@ from .fields import CARD_CHOICES, POSITION_CHOICES, IMAGE_CHOICES, STACK_CHOICES
 
 
 class Hands(models.Model):
+    title = models.CharField(max_length=100, blank=True, null=True, editable=False)
     session = models.ForeignKey(PokerSession, on_delete=models.CASCADE, related_name='session')
     hero = models.ForeignKey(User, on_delete=models.CASCADE, related_name='hero')
     result = models.CharField(max_length=4, choices=RESULTS_CHOICES)
@@ -34,7 +35,21 @@ class Hands(models.Model):
     created = models.DateField(auto_now_add=True)
     
     def __str__(self):
-        return str(self.title)
+        return self.title or f"Hand #{self.pk}"
+
+    def build_title(self):
+        labels = dict(CARD_CHOICES)
+        card_1 = labels.get(self.hero_card_1, self.hero_card_1)
+        card_2 = labels.get(self.hero_card_2, self.hero_card_2)
+        return f"Hand #{self.pk} - {card_1} {card_2}"
+
+    def save(self, *args, **kwargs):
+        # The ID only exists after the first insert, so set the title afterwards.
+        super().save(*args, **kwargs)
+        title = self.build_title()
+        if self.title != title:
+            self.title = title
+            type(self).objects.filter(pk=self.pk).update(title=title)
     
     def get_absolute_url(self):
         return reverse("hands:hand_detail", kwargs={"hand_id": self.pk})
